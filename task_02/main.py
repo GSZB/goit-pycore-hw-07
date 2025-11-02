@@ -1,13 +1,7 @@
 from collections import UserDict
 from datetime import datetime, timedelta
 
-
-# ==============================
-#  Класи для зберігання даних
-# ==============================
-
 class Field:
-    """Базовий клас для всіх полів."""
     def __init__(self, value):
         self.value = value
 
@@ -16,12 +10,10 @@ class Field:
 
 
 class Name(Field):
-    """Ім'я контакту — обов’язкове поле."""
     pass
 
 
 class Phone(Field):
-    """Телефон із валідацією формату (10 цифр)."""
     def __init__(self, value):
         if not self.validate(value):
             raise ValueError("Phone number must contain exactly 10 digits.")
@@ -33,7 +25,6 @@ class Phone(Field):
 
 
 class Birthday(Field):
-    """Поле для зберігання дня народження у форматі DD.MM.YYYY."""
     def __init__(self, value):
         try:
             date_obj = datetime.strptime(value, "%d.%m.%Y").date()
@@ -43,7 +34,6 @@ class Birthday(Field):
 
 
 class Record:
-    """Контакт: ім'я, телефони, день народження."""
     def __init__(self, name):
         self.name = Name(name)
         self.phones = []
@@ -76,7 +66,6 @@ class Record:
         return None
 
     def add_birthday(self, birthday_str):
-        """Додає або оновлює день народження."""
         self.birthday = Birthday(birthday_str)
 
     def __str__(self):
@@ -86,7 +75,6 @@ class Record:
 
 
 class AddressBook(UserDict):
-    """Книга контактів."""
     def add_record(self, record):
         self.data[record.name.value] = record
 
@@ -100,7 +88,6 @@ class AddressBook(UserDict):
         return False
 
     def get_upcoming_birthdays(self):
-        """Повертає список користувачів, яких треба привітати на цьому тижні."""
         today = datetime.today().date()
         upcoming = []
 
@@ -111,7 +98,6 @@ class AddressBook(UserDict):
                 if next_birthday < today:
                     next_birthday = birthday_date.replace(year=today.year + 1)
 
-                # Якщо день народження на вихідних — переносимо на понеділок
                 if next_birthday.weekday() >= 5:
                     days_to_monday = 7 - next_birthday.weekday()
                     next_birthday += timedelta(days=days_to_monday)
@@ -126,12 +112,7 @@ class AddressBook(UserDict):
         return upcoming
 
 
-# ==============================
-#  Декоратор обробки помилок
-# ==============================
-
 def input_error(func):
-    """Декоратор для обробки помилок користувача."""
     def inner(*args, **kwargs):
         try:
             return func(*args, **kwargs)
@@ -144,11 +125,6 @@ def input_error(func):
         except Exception as e:
             return f"Error: {e}"
     return inner
-
-
-# ==============================
-#  Функції-обробники команд
-# ==============================
 
 @input_error
 def add_contact(args, book: AddressBook):
@@ -220,21 +196,11 @@ def birthdays(_, book: AddressBook):
         result.append(f"{b['name']}: {b['birthday']}")
     return "\n".join(result)
 
-
-# ==============================
-#  Парсер команд
-# ==============================
-
 def parse_input(user_input: str):
     parts = user_input.strip().split()
     command = parts[0].lower() if parts else ""
     args = parts[1:]
     return command, args
-
-
-# ==============================
-#  Головна функція бота
-# ==============================
 
 def main():
     book = AddressBook()
@@ -278,4 +244,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
